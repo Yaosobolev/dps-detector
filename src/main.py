@@ -35,6 +35,11 @@ async def analyze_batch(payload: BatchInput):
                 },
                 {"role": "user", "content": formatted_messages},
             ],
+            extra_body={
+                "provider": {
+                    "sort": "throughput", 
+                }
+            },
             response_format=BatchDPSResponse,
         )
         
