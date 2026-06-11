@@ -64,6 +64,18 @@ wheels = [
 ]
 
 [[package]]
+name = "dadata"
+version = "25.10.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/66/bd/646b5332d749d79ddbd7431e8a73470ce3426353b89e24c0d880b2c98c1e/dadata-25.10.0.tar.gz", hash = "sha256:f07092e7ab8c111da8c3e9ca4e6f2ca7ce4338f30b7085df802c1393072675fb", size = 8057, upload-time = "2025-10-07T14:28:28.696Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/56/108a7b29b74858461c1afafa80d948389321db8e20f6b36836644cb9b354/dadata-25.10.0-py3-none-any.whl", hash = "sha256:a982aa1a900dc2c7b9946499de7fdc85e5d4ba1ff25207a1250f86fb0d4f2a13", size = 10218, upload-time = "2025-10-07T14:28:27.773Z" },
+]
+
+[[package]]
 name = "distro"
 version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
@@ -77,6 +89,7 @@ name = "dps-detector"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "dadata" },
     { name = "fastapi" },
     { name = "openai" },
     { name = "pydantic" },
@@ -86,6 +99,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "dadata", specifier = ">=25.10.0" },
     { name = "fastapi", specifier = ">=0.136.3" },
     { name = "openai", specifier = ">=2.41.1" },
     { name = "pydantic", specifier = ">=2.13.4" },
