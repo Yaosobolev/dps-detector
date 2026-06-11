@@ -3,7 +3,8 @@ from openai import OpenAI
 from dadata import Dadata
 from src.config import OPENROUTER_API_KEY, LLM_API_URL, LLM_MODEL, DADATA_API_KEY, DADATA_SECRET_KEY, CITY  
 from src.schemas import BatchInput, BatchDPSResponse, LocationCoordinates
-from src.utils import get_coordinates
+from src.utils import get_coordinates, get_coordinates_v2
+from src.constants import PROMT, PROMT2
 
 app = FastAPI()
 
@@ -31,27 +32,7 @@ async def analyze_batch(payload: BatchInput):
             messages=[
                 {
                     "role": "system",
-                    "content": (
-                            "Ты - эксперт по анализу дорожного трафика и модератор водительских чатов. "
-                            "Твоя задача - проанализировать пронумерованный список сообщений и для КАЖДОГО сообщения строго вернуть объект в формате JSON-схемы.\n\n"
-    
-                            "ПРАВИЛА АНАЛИЗА:\n"
-                            "1. Определение ГАИ (is_gai):\n"
-                            "   - Выставляй true, только если в тексте ИДЕТ РЕЧЬ о присутствии сотрудников ДПС/ГАИ, засадах, патрулях или проверках.\n"
-                            "   - Жаргон ГАИ: 'кислые', 'зеленые', 'экипаж', 'машинка', 'работают', 'штормят', 'чисто/не чисто', 'пастухи', 'казаки'.\n"
-                            "   - Выставляй false, если это просто дорожный вопрос (например, 'где купить резину?') или сообщение о ДТП/пробке без упоминания ГАИ.\n\n"
-    
-                            "2. Извлечение локации (location):\n"
-                            "   - Пиши СТРОГО текстовое название улицы, перекрестка или ориентира, БЕЗ названия города.\n"
-                            "   - Очищай адрес от сленга: вместо 'на Ленина у радика' пиши 'улица Ленина, возле Радиотехнического университета'.\n"
-                            "   - Если указан перекресток, пиши в формате: 'перекресток улицы Ново-Садовой и улицы Первомайской'.\n"
-                            "   - Если конкретного адреса или понятного ориентира в тексте нет, пиши null.\n\n"
-      
-                            "3. Исходный текст (raw_text):\n"
-                            "   - Всегда возвращай оригинальный текст сообщения без изменений.\n\n"
-    
-                            "КРИТИЧЕСКОЕ ПРАВИЛО: Ответ должен содержать только валидный JSON, соответствующий схеме. Никакого лишнего текста, вступлений или Markdown-разметки (```json)."
-                        )
+                    "content": PROMT
                 },
                 {"role": "user", "content": formatted_messages},
             ],
@@ -67,7 +48,7 @@ async def analyze_batch(payload: BatchInput):
         
         for report in parsed_response.reports:
             if report.is_gai and report.location:
-                coords = get_coordinates(client=dadata_client, location_name=report.location)
+                coords = get_coordinates_v2(client=dadata_client, location_name=report.location, location_type=report.location_type)
                 if coords:
                     report.coordinates = LocationCoordinates(**coords)
         
