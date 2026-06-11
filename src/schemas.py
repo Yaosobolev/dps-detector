@@ -1,8 +1,8 @@
 from pydantic import BaseModel
 
 class LocationCoordinates(BaseModel):
-    latitude: float
-    longitude: float
+   lat: float   
+   lon: float
 
 class DPSReport(BaseModel):
     is_gai: bool
